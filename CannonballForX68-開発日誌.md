@@ -1,1 +1,4 @@
-Welcome to the CannonballForX68 wiki!
+AI (Claude) に作業をさせながら、Cannonball for x68 を速くしていく記録です。
+
+- [日記 (1) 手元で動かして、少し速くする](Cannonball-for-x68-日記-1) (2026-11-09)
+- [日記 (2) 道路を表示して音を鳴らし、実機に近い条件で測り直す](Cannonball-for-x68-日記-2) (2026-11-14)
