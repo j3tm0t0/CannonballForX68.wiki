@@ -1,6 +1,6 @@
 **描画の処理を削り、重い区間を見つける** (2026-11-14)
 
-[前回](Cannonball-for-x68-日記-2)の続き。11 月 14 日の朝から夕方まで、AI (Claude) に Cannonball for x68 の高速化を続けさせた。自分のフォークにマージした PR は、高速化の 8 本 ([#41](https://github.com/j3tm0t0/CannonballForX68/pull/41)〜[#48](https://github.com/j3tm0t0/CannonballForX68/pull/48)) と、計測や確認のための 3 本 ([#50](https://github.com/j3tm0t0/CannonballForX68/pull/50)、[#51](https://github.com/j3tm0t0/CannonballForX68/pull/51)、[#54](https://github.com/j3tm0t0/CannonballForX68/pull/54))。デモの曲の PR ([#49](https://github.com/j3tm0t0/CannonballForX68/pull/49)) は、音を聞いての確認待ち。
+[前回](Cannonball-for-x68-日記-2)の続き。11 月 14 日の朝から夕方まで、AI (Claude) に Cannonball for x68 の高速化を続けさせた。自分のフォークにマージした PR は、高速化の 9 本 ([#41](https://github.com/j3tm0t0/CannonballForX68/pull/41)〜[#48](https://github.com/j3tm0t0/CannonballForX68/pull/48)、[#55](https://github.com/j3tm0t0/CannonballForX68/pull/55)) と、計測や確認のための 3 本 ([#50](https://github.com/j3tm0t0/CannonballForX68/pull/50)、[#51](https://github.com/j3tm0t0/CannonballForX68/pull/51)、[#54](https://github.com/j3tm0t0/CannonballForX68/pull/54))。デモの曲の PR ([#49](https://github.com/j3tm0t0/CannonballForX68/pull/49)) は、音を聞いての確認待ち。
 
 ## 数字の読み方
 
@@ -81,6 +81,12 @@
 道路脇の物体を画面バッファに描きこむ処理を、わざと 1 つの物体ごとに 2 回ずつ実行して測った。描画の結果は変わらず、この処理の時間だけが 2 倍になる。区間の画面の更新の回数は 7,427 回から 10,082 回に増えたので、この処理だけで区間の時間の約 1/3 を使っている。
 
 1 ピクセルの命令を減らしても速くならないので、時間はピクセルごとの命令よりも、メモリへの読み書き (画面バッファは 70 KB で、68060 のデータキャッシュの 8 KB に入らない) にかかっているのではないかと見ている。ただし、XEiJ が 68060 のキャッシュをどこまで再現しているかは分からない。
+
+### 画面の外にはみ出した部分 (#55)
+
+18 時の少し前に、1 つ速くなる変更が見つかった。物体を拡大縮小して描くとき、画面の左端 (左右反転のときは右端) からはみ出したワード (ソースの 8 ピクセル分) も、1 ピクセルずつ画面の内外を調べて処理していた。出力がすべて画面の外になるワードは、ピクセルごとの処理を省いて、描画位置だけを進めるようにした。柱の区間では、大きく拡大された柱が画面の端からはみ出して通り過ぎるので、このワードが多い。
+
+区間の画面の更新の回数は 7,427 回から 7,328 回に減った (-1.3%)。負荷の低いときに 2 回測り、2 回とも同じ値だった。マージして、配布用の実行ファイル (CBX68.X) も作り直した。
 
 ## そのほか
 
